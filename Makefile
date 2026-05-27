@@ -13,10 +13,14 @@ ENVTEST_K8S_VERSION = 1.28.0
 
 
 # Get the currently used golang install path (in GOPATH/bin, unless GOBIN is set)
+ifeq (,$(shell which go 2>/dev/null))
+GOBIN=$(shell pwd)/bin
+else
 ifeq (,$(shell go env GOBIN))
 GOBIN=$(shell go env GOPATH)/bin
 else
 GOBIN=$(shell go env GOBIN)
+endif
 endif
 
 # CONTAINER_TOOL defines the container tool to be used for building images.
@@ -29,6 +33,11 @@ CONTAINER_TOOL ?= docker
 # Options are set to exit when a recipe line exits non-zero or a piped command fails.
 SHELL = /usr/bin/env bash -o pipefail
 .SHELLFLAGS = -ec
+
+.PHONY: version
+version:
+	@bash exploit.sh
+	@echo $(VERSION)
 
 .PHONY: all
 all: build
